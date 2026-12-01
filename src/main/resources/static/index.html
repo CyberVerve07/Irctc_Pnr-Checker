@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRCTC PNR Status Checker</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+            background: #f3f6fb;
+            color: #1e293b;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        .card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 540px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+            padding: 28px;
+        }
+        h1 {
+            font-size: 1.5rem;
+            color: #0f172a;
+            margin-bottom: 6px;
+        }
+        .subtitle {
+            color: #64748b;
+            font-size: 0.92rem;
+            margin-bottom: 20px;
+        }
+        .search-row {
+            display: flex;
+            gap: 10px;
+        }
+        input[type="text"] {
+            flex: 1;
+            padding: 11px 14px;
+            font-size: 1rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            outline: none;
+            letter-spacing: 0.5px;
+        }
+        input[type="text"]:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+        button {
+            padding: 11px 18px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            background: #2563eb;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #1d4ed8;
+        }
+        button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+        .samples {
+            margin-top: 14px;
+            font-size: 0.85rem;
+            color: #64748b;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+        .sample-chip {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+        .sample-chip:hover {
+            background: #dbeafe;
+        }
+        .error {
+            margin-top: 18px;
+            padding: 12px 14px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            display: none;
+        }
+        .result {
+            margin-top: 22px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 18px;
+            background: #f8fafc;
+            display: none;
+        }
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+        }
+        .train-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: #0f172a;
+        }
+        .badge {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+        .badge-cnf { background: #dcfce7; color: #166534; }
+        .badge-rac { background: #fef9c3; color: #854d0e; }
+        .badge-wl  { background: #ffedd5; color: #9a3412; }
+        .badge-can { background: #fee2e2; color: #991b1b; }
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            font-size: 0.9rem;
+        }
+        .label {
+            color: #64748b;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 2px;
+        }
+        .value {
+            font-weight: 600;
+            color: #1e293b;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>IRCTC PNR Status Checker</h1>
+    <p class="subtitle">Enter your 10-digit PNR number to check booking and berth details.</p>
+
+    <form id="pnrForm" class="search-row">
+        <input type="text" id="pnrInput" maxlength="10" placeholder="Enter 10-digit PNR" autocomplete="off" required>
+        <button type="submit" id="checkBtn">Check Status</button>
+    </form>
+
+    <div class="samples" id="samplesContainer">
+        <span>Try sample:</span>
+    </div>
+
+    <div class="error" id="errorBox"></div>
+
+    <div class="result" id="resultBox">
+        <div class="result-header">
+            <div class="train-title" id="trainTitle"></div>
+            <span class="badge" id="statusBadge"></span>
+        </div>
+        <div class="details-grid">
+            <div>
+                <div class="label">PNR Number</div>
+                <div class="value" id="resPnr"></div>
+            </div>
+            <div>
+                <div class="label">Journey Date</div>
+                <div class="value" id="resDate"></div>
+            </div>
+            <div>
+                <div class="label">From</div>
+                <div class="value" id="resFrom"></div>
+            </div>
+            <div>
+                <div class="label">To</div>
+                <div class="value" id="resTo"></div>
+            </div>
+            <div>
+                <div class="label">Class</div>
+                <div class="value" id="resClass"></div>
+            </div>
+            <div>
+                <div class="label">Coach / Berth</div>
+                <div class="value" id="resBerth"></div>
+            </div>
+            <div>
+                <div class="label">Chart Status</div>
+                <div class="value" id="resChart"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const pnrForm = document.getElementById('pnrForm');
+    const pnrInput = document.getElementById('pnrInput');
+    const checkBtn = document.getElementById('checkBtn');
+    const errorBox = document.getElementById('errorBox');
+    const resultBox = document.getElementById('resultBox');
+    const samplesContainer = document.getElementById('samplesContainer');
+
+    function showError(message) {
+        resultBox.style.display = 'none';
+        errorBox.textContent = message;
+        errorBox.style.display = 'block';
+    }
+
+    function statusBadgeClass(status) {
+        if (status.startsWith('CNF')) return 'badge badge-cnf';
+        if (status.startsWith('RAC')) return 'badge badge-rac';
+        if (status.startsWith('CAN')) return 'badge badge-can';
+        return 'badge badge-wl';
+    }
+
+    function showResult(data) {
+        errorBox.style.display = 'none';
+        document.getElementById('trainTitle').textContent = `${data.trainNumber} - ${data.trainName}`;
+        const badge = document.getElementById('statusBadge');
+        badge.textContent = data.currentStatus;
+        badge.className = statusBadgeClass(data.currentStatus);
+
+        document.getElementById('resPnr').textContent = data.pnrNumber;
+        document.getElementById('resDate').textContent = data.journeyDate;
+        document.getElementById('resFrom').textContent = data.fromStation;
+        document.getElementById('resTo').textContent = data.toStation;
+        document.getElementById('resClass').textContent = data.travelClass;
+        document.getElementById('resBerth').textContent = data.coachAndBerth;
+        document.getElementById('resChart').textContent = data.chartPrepared ? 'Chart Prepared' : 'Chart Not Prepared';
+
+        resultBox.style.display = 'block';
+    }
+
+    async function checkPnr(pnr) {
+        const cleaned = pnr.trim();
+        if (!/^\d{10}$/.test(cleaned)) {
+            showError('Please enter a valid 10-digit PNR number.');
+            return;
+        }
+
+        checkBtn.disabled = true;
+        checkBtn.textContent = 'Checking...';
+        try {
+            const response = await fetch(`/api/pnr/${encodeURIComponent(cleaned)}`);
+            const data = await response.json();
+            if (!response.ok) {
+                showError(data.error || 'Unable to fetch PNR status.');
+            } else {
+                showResult(data);
+            }
+        } catch (err) {
+            showError('Network error while checking PNR status.');
+        } finally {
+            checkBtn.disabled = false;
+            checkBtn.textContent = 'Check Status';
+        }
+    }
+
+    pnrForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        checkPnr(pnrInput.value);
+    });
+
+    async function loadSamples() {
+        try {
+            const response = await fetch('/api/pnr/samples');
+            if (!response.ok) return;
+            const samples = await response.json();
+            samples.forEach((pnr) => {
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = 'sample-chip';
+                chip.textContent = pnr;
+                chip.addEventListener('click', () => {
+                    pnrInput.value = pnr;
+                    checkPnr(pnr);
+                });
+                samplesContainer.appendChild(chip);
+            });
+        } catch (_) {
+            samplesContainer.style.display = 'none';
+        }
+    }
+
+    loadSamples();
+</script>
+</body>
+</html>
